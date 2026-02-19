@@ -1,0 +1,7 @@
+{
+  "subreddits": ["MachineLearning", "LocalLLaMA", "artificial", "OpenAI", "singularity", "MLQuestions"],
+  "timeWindowDays": 7,
+  "articleDaysWindow": 14,
+  "postsPerListing": 100,
+  "cacheTTLMinutes": 60
+}

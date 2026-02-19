@@ -179,3 +179,12 @@ cython_debug/
 #  refer to https://docs.cursor.com/context/ignore-files
 .cursorignore
 .cursorindexingignore
+
+# Node / build
+node_modules/
+dist/
+frontend/dist/
+data/*.json
+data/reddit-cache/
+!.gitkeep
+.env
