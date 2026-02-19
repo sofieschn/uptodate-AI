@@ -25,15 +25,16 @@ export interface Topic {
   id: string;
   title: string;
   keywords: string[];
-  reddit_threads: RedditThread[];
+  topicScore: number;
+  redditThreads: RedditThread[]; // Changed from reddit_threads to match API spec
   articles: Article[];
-  summary: string;
+  summary?: string; // Made optional since we'll add it later
 }
 
 export interface RedditPulseResponse {
   summaryParagraph: string;
   topics: Topic[];
-  updatedAt: string;
+  updatedAt?: string; // Made optional for now
 }
 
 /** Internal: raw Reddit post from fetcher (used before selection). */

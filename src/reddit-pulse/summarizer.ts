@@ -7,7 +7,7 @@ import type { RedditPulseResponse, Topic } from "./types.js";
 
 function buildPrompt(topics: Topic[]): string {
   const topicBlocks = topics.map((t) => {
-    const threadSnippets = t.reddit_threads.map(
+    const threadSnippets = t.redditThreads.map(
       (p) => `- [r/${p.subreddit}] ${p.title} (score: ${p.score}, comments: ${p.num_comments})`
     ).join("\n");
     const articleSnippets = t.articles.map(

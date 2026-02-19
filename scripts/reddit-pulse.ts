@@ -1,43 +1,26 @@
 #!/usr/bin/env tsx
 /**
- * CLI to run full Reddit Pulse pipeline.
- * Usage: npm run reddit-pulse
- * Env: OPENAI_API_KEY (required for summary), BRAVE_SEARCH_API_KEY (optional, for external sources)
+ * DEPRECATED: Old CLI script for Reddit Pulse pipeline.
+ * 
+ * This script has been replaced by the MCP-based implementation.
+ * The old Reddit API and Brave Search implementations have been removed.
+ * 
+ * Use the /api/pulse endpoint instead, which uses:
+ * - Reddit Insights MCP server (for Reddit data)
+ * - DevBrain MCP server (for articles)
+ * 
+ * To run the server: npm run serve
+ * Then call: curl http://localhost:3001/api/pulse
  */
 
 import "dotenv/config";
 
-// Vid corporate proxy (SELF_SIGNED_CERT_IN_CHAIN): inaktivera TLS-verifiering
-const insecure = process.env.REDDIT_INSECURE_SSL === "1" || process.env.REDDIT_INSECURE_SSL === "true";
-if (insecure) {
-  process.env.NODE_TLS_REJECT_UNAUTHORIZED = "0";
-  console.log("REDDIT_INSECURE_SSL: TLS verification disabled\n");
-}
+console.error("ERROR: This script is deprecated.");
+console.error("The old pipeline has been replaced by MCP-based implementation.");
+console.error("\nUse the /api/pulse endpoint instead:");
+console.error("  1. Start server: npm run serve");
+console.error("  2. Call endpoint: curl http://localhost:3001/api/pulse");
+console.error("\nOr use the health endpoint to check MCP connections:");
+console.error("  curl http://localhost:3001/api/health");
 
-import { writeFileSync, mkdirSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-import { runRedditPulsePipeline } from "../src/reddit-pulse/index.js";
-
-const __dirname = dirname(fileURLToPath(import.meta.url));
-const dataDir = join(__dirname, "..", "data");
-const outPath = join(dataDir, "reddit-pulse.json");
-
-async function main() {
-  console.log("Reddit Pulse — full pipeline...\n");
-  const result = await runRedditPulsePipeline(true);
-  mkdirSync(dataDir, { recursive: true });
-  const { _stats, ...toWrite } = result as typeof result & { _stats?: { threadsFetched: number; topicsExtracted: number } };
-  writeFileSync(outPath, JSON.stringify(toWrite, null, 2), "utf-8");
-  console.log(`Wrote ${outPath}`);
-  if (_stats) {
-    console.log(`\nFetched: ${_stats.threadsFetched} Reddit threads → ${_stats.topicsExtracted} topics (3 threads each)`);
-  }
-  const para = result.summaryParagraph ?? (result as { pulseParagraph?: string }).pulseParagraph ?? "";
-  console.log(`Summary: ${para.slice(0, 100)}...`);
-}
-
-main().catch((e) => {
-  console.error(e);
-  process.exit(1);
-});
+process.exit(1);

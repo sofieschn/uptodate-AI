@@ -4,22 +4,24 @@
 
 | Module           | File                   | Purpose                                      |
 |------------------|------------------------|----------------------------------------------|
-| reddit_fetcher   | `reddit-fetcher.ts`   | Fetch top/hot from subreddits, rate-limited  |
-| reddit_cache     | `reddit-cache.ts`     | Filesystem cache for Reddit data             |
-| topic_extractor  | `topic-extractor.ts`  | Keyword clustering → 5–10 topics            |
-| web_search       | `web-search.ts`       | (step 4) Find external sources per topic    |
-| summarizer       | `summarizer.ts`        | (step 5) GPT pulse + topic summaries         |
-| API routes       | `server.ts` (root)    | `GET /api/reddit-pulse`                      |
-| UI components    | `frontend/src/`       | RedditPulse page                             |
+| MCP Client       | `lib/mcp/`             | MCP server connections (Reddit Insights, DevBrain) |
+| topic_extractor  | `topic-extractor.ts`  | Keyword clustering → 5 topics               |
+| summarizer       | `summarizer.ts`        | GPT pulse + topic summaries                  |
+| types            | `types.ts`             | Data models (RedditThread, Article, Topic)  |
+| API routes       | `server.ts` (root)     | `GET /api/pulse` (MCP-based)                 |
+| UI components    | `frontend/src/`        | RedditPulse page                             |
 
-## Config
+## MCP Servers
 
-- `config/reddit-pulse.json` — subreddits, time window, cache TTL
+- **Reddit Insights** (stdio): `npx reddit-insights-mcp`
+  - Tools: `reddit_search`, `reddit_get_trends`, `reddit_list_subreddits`, `reddit_get_subreddit`
+- **DevBrain** (HTTP): `https://devbrain.svenai.com/mcp`
+  - Tools: `retrieve_knowledge`, `read_full_article`
 
 ## Data flow
 
-1. **fetch** → `RedditPost[]` (cached)
-2. **extract** → `Topic[]` (reddit_posts filled, external_sources/summary empty)
-3. **search** (TBD) → fill `external_sources` per topic
-4. **summarize** (TBD) → fill `summary` + `pulseParagraph`
-5. **serve** → `GET /api/reddit-pulse`
+1. **MCP fetch** → Reddit threads via Reddit Insights MCP
+2. **extract** → `Topic[]` (clustered, top 5 topics, 3 threads each)
+3. **MCP search** → Articles via DevBrain MCP (0–5 per topic, 14-day window)
+4. **summarize** → GPT generates `summaryParagraph` + per-topic summaries
+5. **serve** → `GET /api/pulse` returns JSON response

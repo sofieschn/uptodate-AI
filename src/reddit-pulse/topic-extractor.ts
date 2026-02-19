@@ -137,7 +137,8 @@ export function extractTopics(posts: RedditPost[], maxTopics = MAX_TOPICS): Topi
       id: `topic-${idx + 1}`,
       title,
       keywords: topWords,
-      reddit_threads: topThreads,
+      topicScore: clusterPopularityScore(cluster),
+      redditThreads: topThreads, // Changed to camelCase to match API spec
       articles: [],
       summary: "",
     } satisfies Topic;

@@ -17,10 +17,11 @@ interface Topic {
   id: string;
   title: string;
   summary: string;
-  reddit_threads?: RedditThread[];
-  reddit_posts?: RedditThread[]; // legacy
+  redditThreads?: RedditThread[]; // New API format (camelCase)
+  reddit_threads?: RedditThread[]; // Legacy format
+  reddit_posts?: RedditThread[]; // Legacy format
   articles?: Article[];
-  external_sources?: Article[]; // legacy
+  external_sources?: Article[]; // Legacy format
   keywords?: string[];
 }
 
@@ -71,9 +72,9 @@ export default function RedditPulse({ data, loading, error }: Props) {
             <div className="topic-links">
               <h4>Top Reddit threads</h4>
               <ul>
-                {(topic.reddit_threads ?? topic.reddit_posts ?? []).slice(0, 3).map((p, i) => (
+                {(topic.redditThreads ?? topic.reddit_threads ?? topic.reddit_posts ?? []).slice(0, 3).map((p, i) => (
                   <li key={i}>
-                    <a href={p.permalink} target="_blank" rel="noopener noreferrer" className="topic-link">
+                    <a href={p.permalink || p.url} target="_blank" rel="noopener noreferrer" className="topic-link">
                       r/{p.subreddit}: {p.title.length > 60 ? p.title.slice(0, 60) + "…" : p.title}
                     </a>
                     <span className="muted"> ({p.score} ↑ · {p.num_comments} 💬)</span>
